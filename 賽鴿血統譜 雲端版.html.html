@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>血統譜 · 賽鴿血統管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3E9D2;
+  --paper-deep:#EADFC2;
+  --ink:#2B2118;
+  --ink-soft:#5B4A38;
+  --seal:#8B2A2A;
+  --gold:#A6792A;
+  --line:#C9B68C;
+  --line-soft:#DCCFA8;
+  --card:#FAF4E4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Noto Serif TC',serif;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(166,121,42,0.07), transparent 40%),
+    radial-gradient(circle at 90% 92%, rgba(139,42,42,0.06), transparent 40%),
+    var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  padding-bottom:60px;
+}
+.brush{font-family:'Ma Shan Zheng',cursive;}
+
+header.app-header{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg, var(--paper) 80%, rgba(243,233,210,0));
+  backdrop-filter:blur(2px);
+  padding:18px 16px 10px;
+  border-bottom:1px solid var(--line);
+}
+.title-row{display:flex;align-items:center;gap:10px;}
+.seal-mark{
+  width:34px;height:34px;border:2px solid var(--seal);color:var(--seal);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-family:'Ma Shan Zheng',cursive;font-size:18px;flex-shrink:0;
+  transform:rotate(-2deg);
+}
+.title-row h1{font-size:22px;font-weight:700;letter-spacing:2px;}
+.title-row .sub{font-size:11px;color:var(--ink-soft);letter-spacing:3px;margin-top:2px;}
+.title-row .auth-area{margin-left:auto;text-align:right;}
+.login-link{
+  font-size:12px;color:var(--seal);border:1px solid var(--seal);border-radius:14px;
+  padding:5px 12px;cursor:pointer;background:none;font-family:'Noto Serif TC',serif;
+}
+.user-pill{font-size:11px;color:var(--ink-soft);}
+.user-pill .logout{color:var(--seal);cursor:pointer;text-decoration:underline;margin-left:6px;}
+.back-btn{
+  background:none;border:1px solid var(--line);color:var(--ink-soft);
+  font-family:'Noto Serif TC',serif;font-size:13px;padding:5px 12px;border-radius:20px;
+  cursor:pointer;margin-bottom:8px;
+}
+.back-btn:active{background:var(--line-soft);}
+
+main{max-width:680px;margin:0 auto;padding:14px 16px 0;}
+
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.nav-card{
+  background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:20px 14px;text-align:center;cursor:pointer;position:relative;
+  box-shadow:0 1px 0 var(--line-soft);transition:transform .15s ease;
+}
+.nav-card:active{transform:scale(0.97);}
+.nav-card .ic{font-size:28px;display:block;margin-bottom:8px;}
+.nav-card .lab{font-size:15px;font-weight:600;letter-spacing:1px;}
+.nav-card .cnt{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+
+.stats-strip{
+  display:flex;gap:10px;margin-top:18px;padding:12px 14px;
+  background:var(--paper-deep);border:1px dashed var(--gold);border-radius:6px;
+  font-size:12px;color:var(--ink-soft);justify-content:space-between;
+}
+.stats-strip b{color:var(--ink);font-size:16px;display:block;}
+
+.list-toolbar{display:flex;gap:8px;margin:12px 0;}
+.search-box{
+  flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:20px;
+  background:var(--card);font-family:'Noto Serif TC',serif;font-size:14px;color:var(--ink);
+}
+.add-btn{
+  background:var(--seal);color:#fff;border:none;border-radius:20px;
+  padding:9px 16px;font-family:'Noto Serif TC',serif;font-size:14px;font-weight:600;cursor:pointer;
+}
+.add-btn[disabled]{opacity:.4;cursor:not-allowed;}
+.pigeon-row{
+  display:flex;gap:12px;align-items:center;
+  background:var(--card);border:1px solid var(--line-soft);border-radius:6px;
+  padding:10px 12px;margin-bottom:8px;cursor:pointer;
+}
+.pigeon-row:active{background:var(--paper-deep);}
+.pigeon-thumb{
+  width:48px;height:48px;border-radius:4px;background:var(--paper-deep);
+  border:1px solid var(--line);object-fit:cover;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--gold);
+}
+.pigeon-meta{flex:1;min-width:0;}
+.pigeon-ring{font-size:13px;color:var(--seal);font-weight:700;letter-spacing:.5px;}
+.pigeon-name{font-size:15px;font-weight:600;}
+.pigeon-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sex-tag{font-size:11px;padding:2px 7px;border-radius:10px;border:1px solid var(--line);color:var(--ink-soft);flex-shrink:0;}
+.empty-hint{text-align:center;color:var(--ink-soft);font-size:13px;padding:40px 10px;line-height:1.8;}
+
+.detail-card{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:18px;margin-bottom:16px;position:relative;
+}
+.ring-seal{
+  position:absolute;top:14px;right:14px;
+  border:2px solid var(--seal);color:var(--seal);
+  font-family:'Ma Shan Zheng',cursive;font-size:13px;
+  padding:4px 8px;border-radius:4px;transform:rotate(3deg);
+  writing-mode:vertical-rl;letter-spacing:2px;
+}
+.detail-name{font-size:22px;font-weight:700;margin-bottom:4px;}
+.detail-ring{font-size:14px;color:var(--ink-soft);letter-spacing:1px;margin-bottom:14px;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:13px;}
+.detail-grid .f-lab{color:var(--ink-soft);font-size:11px;letter-spacing:1px;}
+.detail-grid .f-val{font-size:14px;margin-top:2px;}
+.detail-notes{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;line-height:1.7;color:var(--ink-soft);}
+
+.photo-strip{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;}
+.photo-strip img{width:84px;height:84px;object-fit:cover;border-radius:4px;border:1px solid var(--line);flex-shrink:0;}
+
+.section-title{
+  font-size:14px;font-weight:700;letter-spacing:2px;color:var(--ink);
+  margin:22px 0 10px;display:flex;align-items:center;gap:8px;
+}
+.section-title::before{content:'';width:14px;height:1px;background:var(--gold);}
+.section-title::after{content:'';flex:1;height:1px;background:var(--line);}
+
+.pedigree-wrap{
+  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 10px;
+  overflow-x:auto;
+}
+.ped-table{display:flex;width:100%;min-width:560px;}
+.ped-gen{display:flex;flex-direction:column;justify-content:space-around;flex:1;}
+.ped-box{
+  border:1px solid var(--line);background:var(--paper);border-radius:4px;
+  padding:6px 8px;margin:4px 2px;font-size:11px;text-align:center;cursor:pointer;
+  min-height:38px;display:flex;flex-direction:column;justify-content:center;
+}
+.ped-box:active{background:var(--paper-deep);}
+.ped-box.unknown{color:var(--ink-soft);font-style:italic;border-style:dashed;cursor:default;}
+.ped-box .pb-ring{font-weight:700;font-size:11px;}
+.ped-box .pb-name{font-size:10px;opacity:.85;}
+.ped-side-label{font-size:10px;color:var(--ink-soft);text-align:center;padding:4px 0;letter-spacing:2px;}
+
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:1px;margin-bottom:5px;}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:5px;
+  background:var(--paper);font-family:'Noto Serif TC',serif;font-size:14px;color:var(--ink);
+}
+.field textarea{resize:vertical;min-height:60px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.photo-upload-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.photo-upload-row img{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line);}
+.photo-add-tile{
+  width:64px;height:64px;border:1px dashed var(--gold);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer;
+}
+.save-btn{
+  width:100%;background:var(--seal);color:#fff;border:none;border-radius:6px;
+  padding:13px;font-family:'Noto Serif TC',serif;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer;margin-top:6px;
+}
+.save-btn[disabled]{opacity:.4;cursor:not-allowed;}
+.danger-btn{
+  width:100%;background:none;color:var(--seal);border:1px solid var(--seal);border-radius:6px;
+  padding:11px;font-family:'Noto Serif TC',serif;font-size:13px;cursor:pointer;margin-top:10px;
+}
+.autocomplete-wrap{position:relative;}
+.ac-list{
+  position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--line);
+  border-radius:5px;z-index:20;max-height:160px;overflow-y:auto;box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+.ac-item{padding:8px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-soft);}
+.ac-item:active{background:var(--paper-deep);}
+
+.result-row,.pairing-row{
+  background:var(--card);border:1px solid var(--line-soft);border-radius:6px;
+  padding:10px 12px;margin-bottom:8px;font-size:13px;
+}
+.result-row .r-season{color:var(--seal);font-weight:700;font-size:12px;}
+.result-row .r-race{font-weight:600;margin:2px 0;}
+.result-row .r-rank{color:var(--ink-soft);font-size:12px;}
+.pairing-head{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:6px;}
+.pairing-head .x{color:var(--gold);font-weight:700;}
+.pairing-season{font-size:11px;color:var(--ink-soft);letter-spacing:1px;margin-bottom:4px;}
+.offspring-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.chip{
+  background:var(--paper-deep);border:1px solid var(--line);border-radius:14px;
+  padding:4px 10px;font-size:12px;cursor:pointer;
+}
+
+.upload-tile{
+  border:1px dashed var(--gold);border-radius:8px;padding:30px 16px;text-align:center;
+  color:var(--ink-soft);font-size:13px;cursor:pointer;background:var(--card);display:block;
+}
+.scan-preview{margin-top:14px;}
+.scan-preview img{width:100%;border-radius:6px;border:1px solid var(--line);}
+.note-box{
+  margin-top:10px;font-size:12px;color:var(--ink-soft);background:var(--paper-deep);
+  border-radius:6px;padding:10px 12px;line-height:1.7;
+}
+.lock-hint{
+  text-align:center;color:var(--ink-soft);font-size:13px;padding:30px 10px;line-height:1.8;
+  background:var(--card);border:1px dashed var(--gold);border-radius:8px;margin:14px 0;
+}
+
+/* login modal */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(43,33,24,0.5);z-index:100;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.modal-box{
+  background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  padding:22px;max-width:340px;width:100%;
+}
+.modal-box h3{font-size:17px;margin-bottom:14px;letter-spacing:1px;}
+.modal-close{float:right;cursor:pointer;color:var(--ink-soft);font-size:13px;}
+.modal-err{color:var(--seal);font-size:12px;margin-top:6px;min-height:16px;}
+.loading-dot{text-align:center;color:var(--ink-soft);font-size:13px;padding:40px;}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="title-row">
+    <div class="seal-mark">譜</div>
+    <div>
+      <h1 id="pageTitle">血統譜</h1>
+      <div class="sub" id="pageSub">PIGEON PEDIGREE ARCHIVE</div>
+    </div>
+    <div class="auth-area" id="authArea"></div>
+  </div>
+</header>
+
+<main id="mainView"><div class="loading-dot">資料載入中…</div></main>
+<div id="modalRoot"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDeX4OLAFBJiGZrWqy_e_AWX8vgEr1ZlME",
+  authDomain: "pigeon-pedigree-e5be0.firebaseapp.com",
+  projectId: "pigeon-pedigree-e5be0",
+  storageBucket: "pigeon-pedigree-e5be0.firebasestorage.app",
+  messagingSenderId: "769670466702",
+  appId: "1:769670466702:web:ddfced7653cd7a3e590ddf"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+
+/* ===================== 全域狀態 ===================== */
+let DB = { pigeons:{}, pairings:[] };
+let currentUser = null;
+let dataLoaded = { pigeons:false, pairings:false };
+let route = {page:'home'};
+
+function isLoggedIn(){ return !!currentUser; }
+
+/* ===================== Firestore 即時同步 ===================== */
+onSnapshot(collection(db,'pigeons'), snap=>{
+  const next = {};
+  snap.forEach(d=> next[d.id] = { ring:d.id, ...d.data() });
+  DB.pigeons = next;
+  dataLoaded.pigeons = true;
+  if(dataLoaded.pairings) render();
+}, err=>{
+  document.getElementById('mainView').innerHTML = `<div class="empty-hint">資料庫連線失敗：${err.message}<br>請確認 Firestore 規則已正確發布。</div>`;
+});
+
+onSnapshot(collection(db,'pairings'), snap=>{
+  const next = [];
+  snap.forEach(d=> next.push({ id:d.id, ...d.data() }));
+  DB.pairings = next;
+  dataLoaded.pairings = true;
+  if(dataLoaded.pigeons) render();
+}, err=>{});
+
+onAuthStateChanged(auth, user=>{
+  currentUser = user;
+  renderAuthArea();
+  render();
+});
+
+/* ===================== Auth UI ===================== */
+function renderAuthArea(){
+  const el = document.getElementById('authArea');
+  if(isLoggedIn()){
+    el.innerHTML = `<div class="user-pill">${currentUser.email}<span class="logout" onclick="doLogout()">登出</span></div>`;
+  } else {
+    el.innerHTML = `<button class="login-link" onclick="openLoginModal()">登入編輯</button>`;
+  }
+}
+window.openLoginModal = function(){
+  document.getElementById('modalRoot').innerHTML = `
+  <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <span class="modal-close" onclick="closeModal()">✕ 關閉</span>
+      <h3>登入以編輯資料</h3>
+      <div class="field"><label>Email</label><input id="login_email" type="email"></div>
+      <div class="field"><label>密碼</label><input id="login_pass" type="password"></div>
+      <div class="modal-err" id="login_err"></div>
+      <button class="save-btn" onclick="doLogin()">登　入</button>
+    </div>
+  </div>`;
+};
+window.closeModal = function(){ document.getElementById('modalRoot').innerHTML=''; };
+window.doLogin = function(){
+  const email = document.getElementById('login_email').value.trim();
+  const pass = document.getElementById('login_pass').value;
+  const errBox = document.getElementById('login_err');
+  errBox.textContent = '';
+  signInWithEmailAndPassword(auth, email, pass)
+    .then(()=>{ closeModal(); })
+    .catch(e=>{ errBox.textContent = '登入失敗，請確認帳號密碼是否正確。'; });
+};
+window.doLogout = function(){ signOut(auth); };
+
+/* ===================== 路由 ===================== */
+window.nav = function(r){ route = r; render(); window.scrollTo(0,0); };
+function fmtSex(s){ return s==='M'?'♂':(s==='F'?'♀':'—'); }
+
+/* ===================== 通用元件 ===================== */
+function pigeonThumbHTML(p){
+  if(p.photos && p.photos.length) return `<img class="pigeon-thumb" src="${p.photos[0]}">`;
+  return `<div class="pigeon-thumb">🐦</div>`;
+}
+function pigeonRowHTML(ring){
+  const p = DB.pigeons[ring];
+  if(!p) return '';
+  return `
+  <div class="pigeon-row" onclick="nav({page:'detail',ring:'${ring}'})">
+    ${pigeonThumbHTML(p)}
+    <div class="pigeon-meta">
+      <div class="pigeon-ring">${p.ring}</div>
+      <div class="pigeon-name">${p.name || '（未命名）'}</div>
+      <div class="pigeon-sub">${p.loft||''} ${p.color?(' · '+p.color):''}</div>
+    </div>
+    <span class="sex-tag">${fmtSex(p.sex)}</span>
+  </div>`;
+}
+function lockHint(){
+  return `<div class="lock-hint">🔒 此功能需要登入後才能使用<br><button class="login-link" style="margin-top:8px" onclick="openLoginModal()">登入編輯</button></div>`;
+}
+
+/* ===================== 首頁 ===================== */
+function renderHome(){
+  const all = Object.values(DB.pigeons);
+  const breederCount = all.filter(p=>p.status==='breeder').length;
+  const youngCount = all.filter(p=>p.status==='young').length;
+  const resultCount = all.reduce((s,p)=>s+(p.results?p.results.length:0),0);
+  document.getElementById('pageTitle').textContent='血統譜';
+  document.getElementById('pageSub').textContent='PIGEON PEDIGREE ARCHIVE';
+  return `
+  <div class="home-grid">
+    <div class="nav-card" onclick="nav({page:'list',status:'breeder'})"><span class="ic">📖</span><div class="lab">我的種鴿</div><div class="cnt">${breederCount} 羽</div></div>
+    <div class="nav-card" onclick="nav({page:'list',status:'young'})"><span class="ic">🐦</span><div class="lab">幼鴿</div><div class="cnt">${youngCount} 羽</div></div>
+    <div class="nav-card" onclick="nav({page:'search'})"><span class="ic">👨‍👩‍👦</span><div class="lab">血統查詢</div><div class="cnt">查詢全部 ${all.length} 羽</div></div>
+    <div class="nav-card" onclick="nav({page:'scan'})"><span class="ic">📷</span><div class="lab">掃描血統書</div><div class="cnt">上傳照片建檔</div></div>
+    <div class="nav-card" onclick="nav({page:'pairings'})"><span class="ic">📊</span><div class="lab">作出紀錄</div><div class="cnt">${DB.pairings.length} 組配對</div></div>
+    <div class="nav-card" onclick="nav({page:'awards'})"><span class="ic">🏆</span><div class="lab">入賞紀錄</div><div class="cnt">${resultCount} 筆成績</div></div>
+  </div>
+  <div class="stats-strip">
+    <div><b>${all.length}</b>總羽數</div><div><b>${breederCount}</b>種鴿</div><div><b>${youngCount}</b>幼鴿</div><div><b>${DB.pairings.length}</b>配對</div>
+  </div>
+  ${isLoggedIn() ? '' : `<div class="note-box" style="margin-top:14px">目前為訪客瀏覽模式，可查看所有資料；登入後才能新增、編輯或刪除。</div>`}
+  `;
+}
+
+/* ===================== 清單 ===================== */
+function renderList(status){
+  const label = status==='breeder' ? '我的種鴿' : '幼鴿';
+  document.getElementById('pageTitle').textContent = label;
+  document.getElementById('pageSub').textContent = status==='breeder' ? 'BREEDING STOCK' : 'YOUNG BIRDS';
+  let list = Object.values(DB.pigeons).filter(p=>p.status===status);
+  const q = (route.q||'').trim().toLowerCase();
+  if(q) list = list.filter(p => (p.ring||'').toLowerCase().includes(q) || (p.name||'').toLowerCase().includes(q));
+  list.sort((a,b)=> (a.ring||'').localeCompare(b.ring||''));
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  <div class="list-toolbar">
+    <input class="search-box" placeholder="搜尋腳環號或名稱" value="${route.q||''}" oninput="route.q=this.value;quickFilter()">
+    <button class="add-btn" ${isLoggedIn()?'':'disabled'} onclick="${isLoggedIn()?`nav({page:'edit',status:'${status}'})`:''}">＋ 新增</button>
+  </div>
+  <div id="listBody">
+    ${list.length ? list.map(p=>pigeonRowHTML(p.ring)).join('') : `<div class="empty-hint">尚無資料${isLoggedIn()?'<br>點右上「＋ 新增」開始建立血統檔案':''}</div>`}
+  </div>
+  `;
+}
+window.quickFilter = function(){
+  document.getElementById('listBody').innerHTML = (function(){
+    let list = Object.values(DB.pigeons).filter(p=>p.status===route.status);
+    const q=(route.q||'').trim().toLowerCase();
+    if(q) list = list.filter(p=>(p.ring||'').toLowerCase().includes(q)||(p.name||'').toLowerCase().includes(q));
+    list.sort((a,b)=> (a.ring||'').localeCompare(b.ring||''));
+    return list.length? list.map(p=>pigeonRowHTML(p.ring)).join('') : `<div class="empty-hint">查無符合資料</div>`;
+  })();
+};
+
+/* ===================== 血統查詢 ===================== */
+function renderSearch(){
+  document.getElementById('pageTitle').textContent='血統查詢';
+  document.getElementById('pageSub').textContent='PEDIGREE SEARCH';
+  let list = Object.values(DB.pigeons);
+  const q=(route.q||'').trim().toLowerCase();
+  if(q) list = list.filter(p=>(p.ring||'').toLowerCase().includes(q)||(p.name||'').toLowerCase().includes(q));
+  list.sort((a,b)=> (a.ring||'').localeCompare(b.ring||''));
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  <div class="list-toolbar">
+    <input class="search-box" autofocus placeholder="輸入腳環號或名稱搜尋全部鴿子" value="${route.q||''}" oninput="route.q=this.value;searchFilter()">
+  </div>
+  <div id="searchBody">
+    ${list.length ? list.map(p=>pigeonRowHTML(p.ring)).join('') : `<div class="empty-hint">尚未建立任何資料</div>`}
+  </div>
+  `;
+}
+window.searchFilter = function(){
+  document.getElementById('searchBody').innerHTML = (function(){
+    let list = Object.values(DB.pigeons);
+    const q=(route.q||'').trim().toLowerCase();
+    if(q) list = list.filter(p=>(p.ring||'').toLowerCase().includes(q)||(p.name||'').toLowerCase().includes(q));
+    list.sort((a,b)=> (a.ring||'').localeCompare(b.ring||''));
+    return list.length? list.map(p=>pigeonRowHTML(p.ring)).join('') : `<div class="empty-hint">查無符合資料</div>`;
+  })();
+};
+
+/* ===================== 血統樹 ===================== */
+function getAncestor(ring, path){
+  let cur = ring;
+  for(const step of path){
+    if(!cur || !DB.pigeons[cur]) return null;
+    cur = DB.pigeons[cur][step+'Ring'];
+  }
+  return cur && DB.pigeons[cur] ? DB.pigeons[cur] : null;
+}
+function pedBoxHTML(ring, path){
+  const anc = getAncestor(ring, path);
+  if(!anc) return `<div class="ped-box unknown">未登錄</div>`;
+  return `<div class="ped-box" onclick="event.stopPropagation();nav({page:'detail',ring:'${anc.ring}'})">
+    <div class="pb-ring">${anc.ring}</div><div class="pb-name">${anc.name||''}</div></div>`;
+}
+function renderPedigreeTree(ring){
+  return `
+  <div class="pedigree-wrap">
+    <div class="ped-side-label">父系 PATERNAL</div>
+    <div class="ped-table">
+      <div class="ped-gen">${pedBoxHTML(ring,['father','father','father'])}${pedBoxHTML(ring,['father','father','mother'])}</div>
+      <div class="ped-gen">${pedBoxHTML(ring,['father','father'])}${pedBoxHTML(ring,['father','mother'])}</div>
+      <div class="ped-gen">${pedBoxHTML(ring,['father'])}</div>
+    </div>
+    <div class="ped-side-label">母系 MATERNAL</div>
+    <div class="ped-table">
+      <div class="ped-gen">${pedBoxHTML(ring,['mother','father','father'])}${pedBoxHTML(ring,['mother','father','mother'])}</div>
+      <div class="ped-gen">${pedBoxHTML(ring,['mother','father'])}${pedBoxHTML(ring,['mother','mother'])}</div>
+      <div class="ped-gen">${pedBoxHTML(ring,['mother'])}</div>
+    </div>
+  </div>`;
+}
+
+/* ===================== 詳細頁 ===================== */
+function renderDetail(ring){
+  const p = DB.pigeons[ring];
+  if(!p) return `<button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button><div class="empty-hint">找不到此腳環號的資料</div>`;
+  document.getElementById('pageTitle').textContent = p.name || p.ring;
+  document.getElementById('pageSub').textContent = p.ring;
+  const father = p.fatherRing && DB.pigeons[p.fatherRing];
+  const mother = p.motherRing && DB.pigeons[p.motherRing];
+  const results = (p.results||[]).slice().sort((a,b)=>(b.season||'').localeCompare(a.season||''));
+  const offspring = Object.values(DB.pigeons).filter(o=>o.fatherRing===ring || o.motherRing===ring);
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  <div class="detail-card">
+    <div class="ring-seal">${p.ring}</div>
+    <div class="detail-name">${p.name || '（未命名）'}</div>
+    <div class="detail-ring">${p.status==='breeder'?'種鴿':'幼鴿'} · ${fmtSex(p.sex)}</div>
+    <div class="detail-grid">
+      <div><div class="f-lab">羽色</div><div class="f-val">${p.color||'—'}</div></div>
+      <div><div class="f-lab">鴿舍</div><div class="f-val">${p.loft||'—'}</div></div>
+      <div><div class="f-lab">父親</div><div class="f-val">${father?`<a href="javascript:nav({page:'detail',ring:'${father.ring}'})">${father.ring} ${father.name||''}</a>`:(p.fatherRing||'未登錄')}</div></div>
+      <div><div class="f-lab">母親</div><div class="f-val">${mother?`<a href="javascript:nav({page:'detail',ring:'${mother.ring}'})">${mother.ring} ${mother.name||''}</a>`:(p.motherRing||'未登錄')}</div></div>
+    </div>
+    ${p.notes?`<div class="detail-notes">${p.notes}</div>`:''}
+    ${(p.photos&&p.photos.length)?`<div class="photo-strip">${p.photos.map(ph=>`<img src="${ph}">`).join('')}</div>`:''}
+  </div>
+  ${isLoggedIn() ? `<button class="add-btn" style="width:100%;margin-bottom:10px" onclick="nav({page:'edit',ring:'${ring}'})">✎ 編輯這羽鴿子資料</button>` : ''}
+  <div class="section-title">血統樹（三代）</div>
+  ${renderPedigreeTree(ring)}
+  <div class="section-title">入賞紀錄</div>
+  ${isLoggedIn() ? `<button class="add-btn" style="margin-bottom:10px" onclick="nav({page:'addResult',ring:'${ring}'})">＋ 新增成績</button>` : ''}
+  ${results.length ? results.map(r=>`
+    <div class="result-row">
+      <div class="r-season">${r.season}</div>
+      <div class="r-race">${r.race}</div>
+      <div class="r-rank">${r.overall?('綜合 '+r.overall):''} ${r.single?(' · 單關 '+r.single):''}</div>
+    </div>`).join('') : `<div class="empty-hint">尚無成績紀錄</div>`}
+  ${offspring.length ? `
+  <div class="section-title">子代</div>
+  <div class="offspring-chips">${offspring.map(o=>`<span class="chip" onclick="nav({page:'detail',ring:'${o.ring}'})">${o.ring} ${o.name||''}</span>`).join('')}</div>` : ''}
+  `;
+}
+
+/* ===================== 新增 / 編輯鴿子 ===================== */
+let tempPhotos = [];
+function renderEdit(){
+  if(!isLoggedIn()) return lockHint();
+  const editing = !!route.ring;
+  const p = editing ? DB.pigeons[route.ring] : null;
+  tempPhotos = p ? (p.photos||[]).slice() : [];
+  document.getElementById('pageTitle').textContent = editing ? '編輯資料' : '新增鴿子';
+  document.getElementById('pageSub').textContent = 'PIGEON RECORD';
+  return `
+  <button class="back-btn" onclick="nav(${editing?`{page:'detail',ring:'${route.ring}'}`:`{page:'home'}`})">← 取消</button>
+  <div class="form-card">
+    <div class="field"><label>腳環號 *</label><input id="f_ring" value="${p?p.ring:''}" ${editing?'readonly style="opacity:.6"':''} placeholder="例如 T22-371154"></div>
+    <div class="field-row">
+      <div class="field"><label>名稱</label><input id="f_name" value="${p?p.name||'':''}" placeholder="例如 伯牙718直女"></div>
+      <div class="field"><label>性別</label>
+        <select id="f_sex">
+          <option value="M" ${p&&p.sex==='M'?'selected':''}>♂ 公</option>
+          <option value="F" ${p&&p.sex==='F'?'selected':''}>♀ 母</option>
+          <option value="U" ${!p||!p.sex||p.sex==='U'?'selected':''}>未確定</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>羽色</label><input id="f_color" value="${p?p.color||'':''}" placeholder="例如 班白眉"></div>
+      <div class="field"><label>鴿舍</label><input id="f_loft" value="${p?p.loft||'':''}" placeholder="例如 三五鴿舍"></div>
+    </div>
+    <div class="field"><label>類別</label>
+      <select id="f_status">
+        <option value="breeder" ${(p&&p.status==='breeder')||(!p&&route.status==='breeder')?'selected':''}>種鴿</option>
+        <option value="young" ${(p&&p.status==='young')||(!p&&route.status==='young')?'selected':''}>幼鴿</option>
+      </select>
+    </div>
+    <div class="section-title" style="margin-top:6px">自動建立血統</div>
+    <div class="field autocomplete-wrap">
+      <label>父親腳環號</label>
+      <input id="f_father" value="${p?p.fatherRing||'':''}" placeholder="輸入或選擇已建檔腳環號" oninput="acFilter('father')" autocomplete="off">
+      <div class="ac-list" id="ac_father" style="display:none"></div>
+    </div>
+    <div class="field autocomplete-wrap">
+      <label>母親腳環號</label>
+      <input id="f_mother" value="${p?p.motherRing||'':''}" placeholder="輸入或選擇已建檔腳環號" oninput="acFilter('mother')" autocomplete="off">
+      <div class="ac-list" id="ac_mother" style="display:none"></div>
+    </div>
+    <div class="note-box">填入父母腳環號後，系統會自動帶出祖父母與外祖父母的血統樹，不需重複輸入。</div>
+    <div class="field"><label>備註</label><textarea id="f_notes" placeholder="例如：全姊500公里五關綜合49位">${p?p.notes||'':''}</textarea></div>
+    <div class="field">
+      <label>照片（可多張）</label>
+      <div class="photo-upload-row" id="photoRow">
+        ${tempPhotos.map(ph=>`<img src="${ph}">`).join('')}
+        <label class="photo-add-tile">＋<input type="file" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(this)"></label>
+      </div>
+    </div>
+    <button class="save-btn" onclick="savePigeon(${editing?`'${route.ring}'`:'null'})">儲　存</button>
+    ${editing?`<button class="danger-btn" onclick="deletePigeon('${route.ring}')">刪除這羽鴿子資料</button>`:''}
+  </div>`;
+}
+window.acFilter = function(field){
+  const input = document.getElementById('f_'+field);
+  const list = document.getElementById('ac_'+field);
+  const q = input.value.trim().toLowerCase();
+  if(!q){ list.style.display='none'; list.innerHTML=''; return; }
+  const matches = Object.values(DB.pigeons).filter(p=>p.ring.toLowerCase().includes(q)).slice(0,8);
+  if(!matches.length){ list.style.display='none'; return; }
+  list.innerHTML = matches.map(p=>`<div class="ac-item" onmousedown="selectAc('${field}','${p.ring}')">${p.ring} ${p.name||''}</div>`).join('');
+  list.style.display='block';
+};
+window.selectAc = function(field, ring){
+  document.getElementById('f_'+field).value = ring;
+  document.getElementById('ac_'+field).style.display='none';
+};
+window.handlePhotoUpload = function(input){
+  const files = Array.from(input.files||[]);
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = e=>{ tempPhotos.push(e.target.result); refreshPhotoRow(); };
+    reader.readAsDataURL(file);
+  });
+};
+function refreshPhotoRow(){
+  document.getElementById('photoRow').innerHTML =
+    tempPhotos.map(ph=>`<img src="${ph}">`).join('') +
+    `<label class="photo-add-tile">＋<input type="file" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(this)"></label>`;
+}
+window.savePigeon = async function(originalRing){
+  if(!isLoggedIn()){ alert('請先登入'); return; }
+  const ring = document.getElementById('f_ring').value.trim();
+  if(!ring){ alert('請輸入腳環號'); return; }
+  if(!originalRing && DB.pigeons[ring]){ alert('此腳環號已存在'); return; }
+  const data = {
+    name: document.getElementById('f_name').value.trim(),
+    sex: document.getElementById('f_sex').value,
+    color: document.getElementById('f_color').value.trim(),
+    loft: document.getElementById('f_loft').value.trim(),
+    status: document.getElementById('f_status').value,
+    fatherRing: document.getElementById('f_father').value.trim() || null,
+    motherRing: document.getElementById('f_mother').value.trim() || null,
+    notes: document.getElementById('f_notes').value.trim(),
+    photos: tempPhotos,
+    results: (originalRing && DB.pigeons[originalRing] && DB.pigeons[originalRing].results) || []
+  };
+  try{
+    if(originalRing && originalRing!==ring){ await deleteDoc(doc(db,'pigeons',originalRing)); }
+    await setDoc(doc(db,'pigeons',ring), data);
+    nav({page:'detail',ring});
+  }catch(e){ alert('儲存失敗：'+e.message); }
+};
+window.deletePigeon = async function(ring){
+  if(!isLoggedIn()) return;
+  if(!confirm('確定要刪除「'+ring+'」的所有資料嗎？此動作無法復原。')) return;
+  try{ await deleteDoc(doc(db,'pigeons',ring)); nav({page:'home'}); }
+  catch(e){ alert('刪除失敗：'+e.message); }
+};
+
+/* ===================== 新增成績 ===================== */
+function renderAddResult(ring){
+  if(!isLoggedIn()) return lockHint();
+  const p = DB.pigeons[ring];
+  document.getElementById('pageTitle').textContent='新增成績';
+  document.getElementById('pageSub').textContent = p? (p.ring+' '+(p.name||'')) : '';
+  return `
+  <button class="back-btn" onclick="nav({page:'detail',ring:'${ring}'})">← 取消</button>
+  <div class="form-card">
+    <div class="field"><label>季別</label><input id="r_season" placeholder="例如 114春"></div>
+    <div class="field"><label>賽事</label><input id="r_race" placeholder="例如 北海五關"></div>
+    <div class="field-row">
+      <div class="field"><label>綜合名次</label><input id="r_overall" placeholder="例如 49位"></div>
+      <div class="field"><label>單關名次</label><input id="r_single" placeholder="例如 12位"></div>
+    </div>
+    <button class="save-btn" onclick="saveResult('${ring}')">儲　存</button>
+  </div>`;
+}
+window.saveResult = async function(ring){
+  if(!isLoggedIn()) return;
+  const p = DB.pigeons[ring];
+  if(!p) return;
+  const season = document.getElementById('r_season').value.trim();
+  const race = document.getElementById('r_race').value.trim();
+  if(!season || !race){ alert('請填入季別與賽事'); return; }
+  const newResults = (p.results||[]).concat([{
+    season, race,
+    overall: document.getElementById('r_overall').value.trim(),
+    single: document.getElementById('r_single').value.trim()
+  }]);
+  try{ await setDoc(doc(db,'pigeons',ring), {...p, results:newResults}); nav({page:'detail',ring}); }
+  catch(e){ alert('儲存失敗：'+e.message); }
+};
+
+/* ===================== 作出紀錄（配對） ===================== */
+function renderPairings(){
+  document.getElementById('pageTitle').textContent='作出紀錄';
+  document.getElementById('pageSub').textContent='PAIRING & OFFSPRING';
+  const list = DB.pairings.slice().sort((a,b)=>(b.season||'').localeCompare(a.season||''));
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  ${isLoggedIn() ? `<button class="add-btn" style="width:100%;margin:10px 0" onclick="nav({page:'addPairing'})">＋ 新增配對</button>` : ''}
+  ${list.length ? list.map(pr=>{
+    const male = DB.pigeons[pr.maleRing];
+    const female = DB.pigeons[pr.femaleRing];
+    return `
+    <div class="pairing-row">
+      <div class="pairing-season">${pr.season}</div>
+      <div class="pairing-head">
+        <span onclick="${male?`nav({page:'detail',ring:'${pr.maleRing}'})`:''}" style="cursor:${male?'pointer':'default'}">♂ ${pr.maleRing}${male&&male.name?'　'+male.name:''}</span>
+        <span class="x">×</span>
+        <span onclick="${female?`nav({page:'detail',ring:'${pr.femaleRing}'})`:''}" style="cursor:${female?'pointer':'default'}">♀ ${pr.femaleRing}${female&&female.name?'　'+female.name:''}</span>
+      </div>
+      <div style="font-size:12px;color:var(--ink-soft)">作出 ${(pr.offspring||[]).length} 羽</div>
+      <div class="offspring-chips">${(pr.offspring||[]).map(o=>`<span class="chip" onclick="nav({page:'detail',ring:'${o}'})">${o}</span>`).join('')}</div>
+    </div>`;
+  }).join('') : `<div class="empty-hint">尚無配對紀錄${isLoggedIn()?'<br>新增配對後可自動建立幼鴿血統':''}</div>`}
+  `;
+}
+function renderAddPairing(){
+  if(!isLoggedIn()) return lockHint();
+  document.getElementById('pageTitle').textContent='新增配對';
+  document.getElementById('pageSub').textContent='NEW PAIRING';
+  return `
+  <button class="back-btn" onclick="nav({page:'pairings'})">← 取消</button>
+  <div class="form-card">
+    <div class="field"><label>季別</label><input id="p_season" placeholder="例如 113冬"></div>
+    <div class="field"><label>公（父）腳環號</label><input id="p_male" placeholder="例如 21-111111"></div>
+    <div class="field"><label>母（母）腳環號</label><input id="p_female" placeholder="例如 22-222222"></div>
+    <div class="field"><label>作出腳環號（以逗號分隔，可留空之後再補）</label><textarea id="p_offspring" placeholder="例如 24-001, 24-002, 24-003"></textarea></div>
+    <div class="note-box">儲存後，每羽作出的幼鴿會自動建立資料卡，父親／母親／祖父母／外祖父母全部自動帶入，不需重複輸入。</div>
+    <button class="save-btn" onclick="savePairing()">儲　存</button>
+  </div>`;
+}
+window.savePairing = async function(){
+  if(!isLoggedIn()) return;
+  const season = document.getElementById('p_season').value.trim();
+  const maleRing = document.getElementById('p_male').value.trim();
+  const femaleRing = document.getElementById('p_female').value.trim();
+  if(!season || !maleRing || !femaleRing){ alert('請填入季別、公鴿與母鴿腳環號'); return; }
+  const offspringRaw = document.getElementById('p_offspring').value.trim();
+  const offspringRings = offspringRaw ? offspringRaw.split(/[,，\s]+/).filter(Boolean) : [];
+  try{
+    for(const ring of offspringRings){
+      const existing = DB.pigeons[ring];
+      if(!existing){
+        await setDoc(doc(db,'pigeons',ring), {
+          name:'', sex:'U', color:'', loft:'', status:'young',
+          fatherRing:maleRing, motherRing:femaleRing, notes:'', photos:[], results:[]
+        });
+      } else {
+        await setDoc(doc(db,'pigeons',ring), {...existing, fatherRing:maleRing, motherRing:femaleRing});
+      }
+    }
+    const newDoc = doc(collection(db,'pairings'));
+    await setDoc(newDoc, { season, maleRing, femaleRing, offspring:offspringRings });
+    nav({page:'pairings'});
+  }catch(e){ alert('儲存失敗：'+e.message); }
+};
+
+/* ===================== 入賞紀錄總覽 ===================== */
+function renderAwards(){
+  document.getElementById('pageTitle').textContent='入賞紀錄';
+  document.getElementById('pageSub').textContent='AWARD RECORDS';
+  const rows = [];
+  Object.values(DB.pigeons).forEach(p=>{ (p.results||[]).forEach(r=> rows.push({p, r})); });
+  rows.sort((a,b)=>(b.r.season||'').localeCompare(a.r.season||''));
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  ${rows.length ? rows.map(({p,r})=>`
+    <div class="result-row" onclick="nav({page:'detail',ring:'${p.ring}'})" style="cursor:pointer">
+      <div class="r-season">${r.season} · ${p.ring} ${p.name||''}</div>
+      <div class="r-race">${r.race}</div>
+      <div class="r-rank">${r.overall?('綜合 '+r.overall):''} ${r.single?(' · 單關 '+r.single):''}</div>
+    </div>`).join('') : `<div class="empty-hint">尚無任何入賞紀錄</div>`}
+  `;
+}
+
+/* ===================== 掃描血統書 ===================== */
+let scanTempPhoto = null;
+function renderScan(){
+  if(!isLoggedIn()) return lockHint();
+  document.getElementById('pageTitle').textContent='掃描血統書';
+  document.getElementById('pageSub').textContent='UPLOAD PEDIGREE SCAN';
+  return `
+  <button class="back-btn" onclick="nav({page:'home'})">← 返回首頁</button>
+  <div class="form-card">
+    <label class="upload-tile" id="uploadTile">📷 點此拍照或選擇血統書照片
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleScanUpload(this)">
+    </label>
+    <div class="scan-preview" id="scanPreview"></div>
+    <div class="note-box">目前不支援自動辨識文字，請拍照存底後，將腳環號等資訊手動填入新增鴿子表單，並把照片附加到該羽鴿子資料中。</div>
+    <div class="field" style="margin-top:14px">
+      <label>要附加到哪一羽鴿子？（輸入腳環號）</label>
+      <div class="autocomplete-wrap">
+        <input id="scanRing" placeholder="輸入既有腳環號" oninput="acFilter2()" autocomplete="off">
+        <div class="ac-list" id="ac_scan" style="display:none"></div>
+      </div>
+    </div>
+    <button class="save-btn" onclick="attachScan()">附加照片到此鴿子</button>
+  </div>`;
+}
+window.handleScanUpload = function(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{ scanTempPhoto = e.target.result; document.getElementById('scanPreview').innerHTML = `<img src="${scanTempPhoto}">`; };
+  reader.readAsDataURL(file);
+};
+window.acFilter2 = function(){
+  const input = document.getElementById('scanRing');
+  const list = document.getElementById('ac_scan');
+  const q = input.value.trim().toLowerCase();
+  if(!q){ list.style.display='none'; return; }
+  const matches = Object.values(DB.pigeons).filter(p=>p.ring.toLowerCase().includes(q)).slice(0,8);
+  if(!matches.length){ list.style.display='none'; return; }
+  list.innerHTML = matches.map(p=>`<div class="ac-item" onmousedown="document.getElementById('scanRing').value='${p.ring}';document.getElementById('ac_scan').style.display='none'">${p.ring} ${p.name||''}</div>`).join('');
+  list.style.display='block';
+};
+window.attachScan = async function(){
+  if(!isLoggedIn()) return;
+  const ring = document.getElementById('scanRing').value.trim();
+  if(!scanTempPhoto){ alert('請先上傳照片'); return; }
+  const existing = DB.pigeons[ring];
+  if(!ring || !existing){ alert('請輸入已建檔的腳環號（如尚未建檔，請先到「新增鴿子」建立基本資料）'); return; }
+  try{
+    const photos = (existing.photos||[]).concat([scanTempPhoto]);
+    await setDoc(doc(db,'pigeons',ring), {...existing, photos});
+    scanTempPhoto = null;
+    nav({page:'detail',ring});
+  }catch(e){ alert('附加失敗：'+e.message); }
+};
+
+/* ===================== 主渲染 ===================== */
+function render(){
+  if(!dataLoaded.pigeons || !dataLoaded.pairings) return;
+  renderAuthArea();
+  const main = document.getElementById('mainView');
+  let html = '';
+  switch(route.page){
+    case 'home': html = renderHome(); break;
+    case 'list': html = renderList(route.status); break;
+    case 'search': html = renderSearch(); break;
+    case 'detail': html = renderDetail(route.ring); break;
+    case 'edit': html = renderEdit(); break;
+    case 'addResult': html = renderAddResult(route.ring); break;
+    case 'pairings': html = renderPairings(); break;
+    case 'addPairing': html = renderAddPairing(); break;
+    case 'awards': html = renderAwards(); break;
+    case 'scan': html = renderScan(); break;
+    default: html = renderHome();
+  }
+  main.innerHTML = html;
+}
+</script>
+</body>
+</html>
